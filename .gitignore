@@ -5,13 +5,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Raw extracted PCAPs & generated dataset images (regenerable via run_pipeline.py)
+# Raw extracted PCAPs & 80k generated PNGs (regenerable via run_pipeline.py; do not bloat Git tree)
 **/data/extracted_pcaps/
 **/outputs/images/
 
-# Large machine-specific generated CSVs (regenerable via run_pipeline.py / glcm_analysis.py / dataset.py)
-**/outputs/manifest.csv
-**/outputs/glcm_features.csv
-**/outputs/splits/train.csv
-**/outputs/splits/val.csv
-**/outputs/splits/test.csv
