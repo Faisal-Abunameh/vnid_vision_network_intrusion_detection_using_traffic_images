@@ -1,0 +1,49 @@
+# Model Identification & Experiment Metadata
+- model name & architecture variant (e.g., TrafficConvNet-3L, 1-ch ResNet-18)
+- input representation & preprocessing variant (e.g., image size, 1-channel grayscale, header sanitization on/off, CLAHE on/off)
+- dataset name, split strategy (stratified / temporal / flow-grouped to prevent leakage), and class distribution
+- hyperparameters (optimizer, learning rate, scheduler, batch size, epochs, loss function / class weights)
+- random seed(s) & framework/hardware environment (PyTorch version, GPU/CPU)
+
+# Core Classification Metrics (Test Set)
+- accuracy (report alongside balanced accuracy — raw accuracy is misleading on imbalanced NIDS traffic)
+- precision (macro, weighted, and per-class)
+- recall / detection rate (macro, weighted, and per-class)
+- f1 score (macro, weighted, and per-class)
+- full per-class classification report (especially rare attack classes)
+- Matthews Correlation Coefficient (MCC) / Cohen's Kappa
+
+# Intrusion-Detection-Specific & Threshold Metrics
+- confusion matrix for each model (both raw counts and row-normalized percentages)
+- False Positive Rate (FPR) / False Alarm Rate (FAR) — overall and per attack class
+- False Negative Rate (FNR) / Miss Rate
+- ROC curve & ROC-AUC (per-class OvR and macro)
+- Precision-Recall (PR) curve & PR-AUC / Average Precision (critical for imbalanced traffic)
+- detection rate at fixed low FPR operating points (e.g., TPR @ 1% FPR, 0.1% FPR)
+- probability calibration (ECE / Brier score) if confidence thresholds are used
+
+# Efficiency & Deployment Metrics (Required for Lightweight vs. Backbone Comparison)
+- total & trainable parameter count
+- FLOPs / MACs per forward pass
+- serialized model size on disk (MB)
+- peak GPU/CPU memory usage during inference
+- inference latency per sample (ms, batch size 1, mean + p95/p99 after warmup)
+- inference throughput (samples / flows per second at target batch size)
+- total training time & average time per epoch
+
+# Training Diagnostics & Generalization
+- training vs. validation loss and macro-F1 / accuracy curves per epoch
+- best epoch checkpoint & early-stopping criteria
+- multi-seed runs (mean ± std across >=3 seeds) to confirm gains are not noise
+- ablation check: performance with vs. without header sanitization and CLAHE
+
+# Explainability & Error Analysis
+- Grad-CAM (or saliency) visualizations for correctly classified attacks, false positives, and false negatives
+- spatial attribution check (verify model focuses on meaningful byte/payload regions rather than leaked header artifacts)
+- top-k confused class pairs & qualitative inspection of misclassified traffic images
+
+# Saved Artifacts per Model Run
+- best model weights (.pt / .pth)
+- machine-readable metrics summary (JSON/CSV) for cross-model comparison table
+- saved plots (confusion matrix, ROC/PR curves, learning curves, Grad-CAM grids)
+- exact config/hyperparameter snapshot

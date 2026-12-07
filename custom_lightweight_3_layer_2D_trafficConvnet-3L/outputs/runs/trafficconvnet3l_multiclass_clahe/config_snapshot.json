@@ -1,0 +1,69 @@
+{
+  "run_name": "trafficconvnet3l_multiclass_clahe",
+  "model_name": "TrafficConvNet-3L",
+  "architecture_variant": "3-layer 2D CNN (32-64-128 + AdaptiveAvgPool 4x4 + FC 2048-128-C)",
+  "task": "multiclass",
+  "num_classes": 20,
+  "class_names": [
+    "BitTorrent",
+    "Cridex",
+    "FTP",
+    "Facetime",
+    "Geodo",
+    "Gmail",
+    "Htbot",
+    "Miuref",
+    "MySQL",
+    "Neris",
+    "Nsis-ay",
+    "Outlook",
+    "SMB",
+    "Shifu",
+    "Skype",
+    "Tinba",
+    "Virut",
+    "Weibo",
+    "WorldOfWarcraft",
+    "Zeus"
+  ],
+  "input_representation": {
+    "image_size": 64,
+    "channels": 1,
+    "header_sanitization": true,
+    "clahe_enabled": true,
+    "variant": "clahe",
+    "normalization": "uint8_to_float32_div_255"
+  },
+  "dataset": {
+    "name": "USTC-TFC2016",
+    "split_strategy": "stratified_70_15_15_sha256_deduplicated",
+    "train_samples": 28000,
+    "val_samples": 6000,
+    "test_samples": 6000
+  },
+  "hyperparameters": {
+    "optimizer": "AdamW",
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 1e-05,
+    "loss": "CrossEntropyLoss",
+    "batch_size": 128,
+    "max_epochs": 25,
+    "dropout": 0.3,
+    "early_stopping_metric": "val_macro_f1",
+    "early_stopping_patience": 6
+  },
+  "seed": 42,
+  "hardware": {
+    "python_version": "3.14.3",
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 16,
+    "torch_version": "2.11.0+cu128",
+    "cuda_available": true,
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "gpu_vram_gb": 4.0,
+    "cuda_version": "12.8"
+  }
+}

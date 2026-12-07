@@ -1,0 +1,128 @@
+{
+  "experiment": {
+    "run_name": "trafficconvnet3l_binary_clahe",
+    "model_name": "TrafficConvNet-3L",
+    "task": "binary",
+    "variant": "clahe",
+    "num_classes": 2,
+    "seed": 42,
+    "device": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "torch_version": "2.11.0+cu128"
+  },
+  "core_metrics": {
+    "accuracy": 0.999667,
+    "balanced_accuracy": 0.999667,
+    "precision_macro": 0.999667,
+    "precision_weighted": 0.999667,
+    "recall_macro": 0.999667,
+    "recall_weighted": 0.999667,
+    "f1_macro": 0.999667,
+    "f1_weighted": 0.999667,
+    "mcc": 0.999333,
+    "cohens_kappa": 0.999333
+  },
+  "nids_metrics": {
+    "overall_fpr": 0.000333,
+    "overall_fnr": 0.000333,
+    "roc_auc_macro": 0.999998,
+    "pr_auc_macro": 0.999998,
+    "tpr_at_1pct_fpr": 1.0,
+    "tpr_at_0_1pct_fpr": 0.999667,
+    "ece": 0.000388,
+    "brier_score": 0.000357,
+    "per_class_fpr": {
+      "Benign": 0.000333,
+      "Malware": 0.000333
+    },
+    "per_class_fnr": {
+      "Benign": 0.000333,
+      "Malware": 0.000333
+    },
+    "per_class_roc_auc": {
+      "Benign": 0.999998,
+      "Malware": 0.999998
+    },
+    "per_class_pr_auc": {
+      "Benign": 0.999998,
+      "Malware": 0.999998
+    },
+    "per_class_tpr_at_1pct_fpr": {
+      "Benign": 1.0,
+      "Malware": 1.0
+    },
+    "per_class_tpr_at_0_1pct_fpr": {
+      "Benign": 0.999667,
+      "Malware": 0.999667
+    }
+  },
+  "efficiency_metrics": {
+    "total_params": 355650,
+    "trainable_params": 355650,
+    "macs": 39420160,
+    "flops": 78840320,
+    "mmacs": 39.42016,
+    "mflops": 78.84032,
+    "model_size_mb": 1.3683,
+    "peak_memory_mb": 89.0713,
+    "memory_device": "cuda",
+    "batch1_latency_ms": {
+      "mean": 1.1953,
+      "p50": 1.054,
+      "p95": 1.9766,
+      "p99": 2.5519
+    },
+    "throughput_batch_size": 64,
+    "throughput_flows_per_sec": 16549.78,
+    "total_train_time_sec": 120.433,
+    "avg_epoch_time_sec": 7.525,
+    "epochs_trained": 16,
+    "best_epoch": 10
+  },
+  "explainability_and_errors": {
+    "gradcam_target_layer": "conv3",
+    "spatial_attribution": {
+      "samples_analyzed": 40,
+      "mean_header_region_cam_rows_0_15": 0.3811,
+      "mean_payload_region_cam_rows_16_63": 0.068,
+      "payload_to_header_ratio": 0.1783
+    },
+    "top_confused_pairs": [
+      {
+        "true_class": "Benign",
+        "pred_class": "Malware",
+        "count": 1,
+        "rate_of_true": 0.000333
+      },
+      {
+        "true_class": "Malware",
+        "pred_class": "Benign",
+        "count": 1,
+        "rate_of_true": 0.000333
+      }
+    ]
+  },
+  "confusion_matrix_raw": [
+    [
+      2999,
+      1
+    ],
+    [
+      1,
+      2999
+    ]
+  ],
+  "confusion_matrix_normalized": [
+    [
+      0.999667,
+      0.000333
+    ],
+    [
+      0.000333,
+      0.999667
+    ]
+  ],
+  "class_names": [
+    "Benign",
+    "Malware"
+  ]
+}

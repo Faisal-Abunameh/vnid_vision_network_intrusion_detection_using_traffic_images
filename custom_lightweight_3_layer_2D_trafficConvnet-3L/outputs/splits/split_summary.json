@@ -1,0 +1,128 @@
+{
+  "manifest_path": "E:/Programming/vnid_vision_network_intrusion_detection_using_traffic_images/spatial_byte_to__image_encoding_header_sanitization_clahe_enhancement/outputs/manifest.csv",
+  "total_sessions": 40000,
+  "split_counts": {
+    "train": 28000,
+    "val": 6000,
+    "test": 6000
+  },
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "sha256_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "num_classes": 20,
+  "class_names": [
+    "BitTorrent",
+    "Cridex",
+    "FTP",
+    "Facetime",
+    "Geodo",
+    "Gmail",
+    "Htbot",
+    "Miuref",
+    "MySQL",
+    "Neris",
+    "Nsis-ay",
+    "Outlook",
+    "SMB",
+    "Shifu",
+    "Skype",
+    "Tinba",
+    "Virut",
+    "Weibo",
+    "WorldOfWarcraft",
+    "Zeus"
+  ],
+  "binary_classes": [
+    "Benign",
+    "Malware"
+  ],
+  "binary_counts_per_split": {
+    "train": {
+      "Benign": 14000,
+      "Malware": 14000
+    },
+    "val": {
+      "Benign": 3000,
+      "Malware": 3000
+    },
+    "test": {
+      "Benign": 3000,
+      "Malware": 3000
+    }
+  },
+  "class_counts_per_split": {
+    "train": {
+      "BitTorrent": 1400,
+      "Cridex": 1400,
+      "FTP": 1400,
+      "Facetime": 1400,
+      "Geodo": 1400,
+      "Gmail": 1400,
+      "Htbot": 1400,
+      "Miuref": 1400,
+      "MySQL": 1400,
+      "Neris": 1400,
+      "Nsis-ay": 1400,
+      "Outlook": 1400,
+      "SMB": 1400,
+      "Shifu": 1400,
+      "Skype": 1400,
+      "Tinba": 1400,
+      "Virut": 1400,
+      "Weibo": 1400,
+      "WorldOfWarcraft": 1400,
+      "Zeus": 1400
+    },
+    "val": {
+      "BitTorrent": 300,
+      "Cridex": 300,
+      "FTP": 300,
+      "Facetime": 300,
+      "Geodo": 300,
+      "Gmail": 300,
+      "Htbot": 300,
+      "Miuref": 300,
+      "MySQL": 300,
+      "Neris": 300,
+      "Nsis-ay": 300,
+      "Outlook": 300,
+      "SMB": 300,
+      "Shifu": 300,
+      "Skype": 300,
+      "Tinba": 300,
+      "Virut": 300,
+      "Weibo": 300,
+      "WorldOfWarcraft": 300,
+      "Zeus": 300
+    },
+    "test": {
+      "BitTorrent": 300,
+      "Cridex": 300,
+      "FTP": 300,
+      "Facetime": 300,
+      "Geodo": 300,
+      "Gmail": 300,
+      "Htbot": 300,
+      "Miuref": 300,
+      "MySQL": 300,
+      "Neris": 300,
+      "Nsis-ay": 300,
+      "Outlook": 300,
+      "SMB": 300,
+      "Shifu": 300,
+      "Skype": 300,
+      "Tinba": 300,
+      "Virut": 300,
+      "Weibo": 300,
+      "WorldOfWarcraft": 300,
+      "Zeus": 300
+    }
+  }
+}
