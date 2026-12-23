@@ -48,6 +48,10 @@ except ImportError:
 
 DEFAULT_OUTPUTS_DIR: Path = PACKAGE_DIR / "outputs"
 DEFAULT_RUNS_DIR: Path = DEFAULT_OUTPUTS_DIR / "runs"
+MODEL_NAME: str = "TrafficConvNet-3L-GELU-0.62M"
+ARCHITECTURE_VARIANT: str = (
+    "3-layer 2D CNN (48-128-256 + GELU + AdaptiveAvgPool 2x2 + FC 1024-256-C)"
+)
 
 
 def set_deterministic_seed(seed: int = 42) -> None:
@@ -228,8 +232,8 @@ def run_experiment(
 
     config_snapshot: Dict[str, Any] = {
         "run_name": run_name,
-        "model_name": "TrafficConvNet-3L",
-        "architecture_variant": "3-layer 2D CNN (32-64-128 + AdaptiveAvgPool 4x4 + FC 2048-128-C)",
+        "model_name": MODEL_NAME,
+        "architecture_variant": ARCHITECTURE_VARIANT,
         "task": task,
         "num_classes": num_classes,
         "class_names": class_names,
@@ -348,7 +352,8 @@ def run_experiment(
 
     experiment_meta = {
         "run_name": run_name,
-        "model_name": "TrafficConvNet-3L",
+        "model_name": MODEL_NAME,
+        "architecture_variant": ARCHITECTURE_VARIANT,
         "task": task,
         "variant": variant,
         "num_classes": num_classes,
@@ -437,13 +442,42 @@ def write_comparison_summary(
     return df
 
 
+def collect_all_run_summaries(
+    runs_dir: Path = DEFAULT_RUNS_DIR,
+) -> List[Dict[str, Any]]:
+    """Load metrics_summary.json from every completed run directory under runs_dir."""
+    runs_path = Path(runs_dir)
+    if not runs_path.exists():
+        return []
+
+    preferred_order = [
+        "trafficconvnet3l_multiclass_clahe",
+        "trafficconvnet3l_multiclass_sanitized",
+        "trafficconvnet3l_binary_clahe",
+        "trafficconvnet3l_gelu_multiclass_clahe",
+        "trafficconvnet3l_gelu_multiclass_sanitized",
+        "trafficconvnet3l_gelu_binary_clahe",
+    ]
+    order_rank = {name: idx for idx, name in enumerate(preferred_order)}
+
+    summary_files = sorted(
+        runs_path.glob("*/metrics_summary.json"),
+        key=lambda p: (order_rank.get(p.parent.name, len(preferred_order)), p.parent.name),
+    )
+    summaries: List[Dict[str, Any]] = []
+    for path in summary_files:
+        with open(path, "r", encoding="utf-8") as f:
+            summaries.append(json.load(f))
+    return summaries
+
+
 def run_all_experiments(
     seed: int = 42,
     epochs: Optional[int] = None,
     batch_size: int = 128,
     lr: float = 1e-3,
 ) -> pd.DataFrame:
-    """Export verified splits and execute all 3 required TrafficConvNet-3L runs."""
+    """Export verified splits and execute all 3 required TrafficConvNet-3L GELU runs."""
     print("Step 1: Verifying and exporting splits...")
     split_summary = export_splits(DEFAULT_MANIFEST_PATH, DEFAULT_SPLITS_DIR)
     print(
@@ -452,14 +486,13 @@ def run_all_experiments(
     )
 
     runs_spec = [
-        ("trafficconvnet3l_multiclass_clahe", "multiclass", "clahe"),
-        ("trafficconvnet3l_multiclass_sanitized", "multiclass", "sanitized"),
-        ("trafficconvnet3l_binary_clahe", "binary", "clahe"),
+        ("trafficconvnet3l_gelu_multiclass_clahe", "multiclass", "clahe"),
+        ("trafficconvnet3l_gelu_multiclass_sanitized", "multiclass", "sanitized"),
+        ("trafficconvnet3l_gelu_binary_clahe", "binary", "clahe"),
     ]
 
-    summaries: List[Dict[str, Any]] = []
     for run_name, task, variant in runs_spec:
-        summary = run_experiment(
+        run_experiment(
             run_name=run_name,
             task=task,
             variant=variant,
@@ -468,11 +501,11 @@ def run_all_experiments(
             batch_size=batch_size,
             lr=lr,
         )
-        summaries.append(summary)
 
-    comp_df = write_comparison_summary(summaries)
+    all_summaries = collect_all_run_summaries(DEFAULT_RUNS_DIR)
+    comp_df = write_comparison_summary(all_summaries)
     print("\nCombined comparison summary saved to:", DEFAULT_OUTPUTS_DIR / "comparison_summary.csv")
-    print(comp_df[["run_name", "accuracy", "f1_macro", "roc_auc_macro", "tpr_at_1pct_fpr", "overall_fpr"]].to_string(index=False))
+    print(comp_df[["run_name", "model_name", "accuracy", "f1_macro", "roc_auc_macro", "tpr_at_1pct_fpr", "overall_fpr"]].to_string(index=False))
     return comp_df
 
 

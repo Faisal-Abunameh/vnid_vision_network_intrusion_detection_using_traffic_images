@@ -296,7 +296,7 @@ def _plot_confusion_matrices(
         annot_kws=annot_kws,
         cbar_kws={"shrink": 0.8},
     )
-    axes[0].set_title(f"{title_prefix} — Raw Counts", fontsize=12, fontweight="bold", pad=10)
+    axes[0].set_title("Raw Counts", fontsize=11.5, fontweight="bold", pad=10)
     axes[0].set_xlabel("Predicted Class", fontsize=10)
     axes[0].set_ylabel("True Class", fontsize=10)
     axes[0].tick_params(axis="x", labelsize=tick_size, rotation=rot)
@@ -318,9 +318,7 @@ def _plot_confusion_matrices(
         annot_kws=annot_kws,
         cbar_kws={"shrink": 0.8, "label": "% of True Class"},
     )
-    axes[1].set_title(
-        f"{title_prefix} — Row-Normalized (%)", fontsize=12, fontweight="bold", pad=10
-    )
+    axes[1].set_title("Row-Normalized (%)", fontsize=11.5, fontweight="bold", pad=10)
     axes[1].set_xlabel("Predicted Class", fontsize=10)
     axes[1].set_ylabel("True Class", fontsize=10)
     axes[1].tick_params(axis="x", labelsize=tick_size, rotation=rot)
@@ -329,6 +327,7 @@ def _plot_confusion_matrices(
         for lbl in axes[1].get_xticklabels():
             lbl.set_ha("right")
 
+    fig.suptitle(title_prefix, fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     fig.savefig(save_path, dpi=220, bbox_inches="tight")
     plt.close(fig)
@@ -792,8 +791,9 @@ def evaluate_model(
     )
 
     # Plots & Grad-CAM
+    model_title = experiment_meta.get("model_name", "TrafficConvNet-3L")
     title_prefix = (
-        f"TrafficConvNet-3L ({experiment_meta.get('task', '')}, "
+        f"{model_title} ({experiment_meta.get('task', '')}, "
         f"{experiment_meta.get('variant', '').upper()})"
     )
     _plot_confusion_matrices(

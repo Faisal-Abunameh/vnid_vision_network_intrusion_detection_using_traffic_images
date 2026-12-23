@@ -1,0 +1,79 @@
+{
+  "run_name": "trafficconvnet3l_gelu_multiclass_clahe",
+  "task": "multiclass",
+  "variant": "clahe",
+  "num_test_samples": 6000,
+  "stratified_fmap_samples": 40,
+  "stages": {
+    "stage1": {
+      "shape": [
+        48,
+        32,
+        32
+      ],
+      "mean_activation": 0.318683,
+      "std_activation": 0.478789,
+      "positive_fraction": 0.774316,
+      "channel_activation_entropy": 3.85425,
+      "channel_activation_entropy_normalized": 0.995621,
+      "benign_vs_malware_spatial_l2": 2.651031,
+      "benign_vs_malware_spatial_cosine": 0.980779,
+      "benign_vs_malware_tensor_l2": 41.381184,
+      "benign_vs_malware_tensor_cosine": 0.886117,
+      "benign_mean_header_energy": 0.520733,
+      "benign_mean_payload_energy": 0.338158,
+      "malware_mean_header_energy": 0.481278,
+      "malware_mean_payload_energy": 0.290158
+    },
+    "stage2": {
+      "shape": [
+        128,
+        16,
+        16
+      ],
+      "mean_activation": 0.28292,
+      "std_activation": 0.458291,
+      "positive_fraction": 0.741864,
+      "channel_activation_entropy": 4.821686,
+      "channel_activation_entropy_normalized": 0.993746,
+      "benign_vs_malware_spatial_l2": 1.023227,
+      "benign_vs_malware_spatial_cosine": 0.984803,
+      "benign_vs_malware_tensor_l2": 32.184844,
+      "benign_vs_malware_tensor_cosine": 0.886798,
+      "benign_mean_header_energy": 0.428497,
+      "benign_mean_payload_energy": 0.279539,
+      "malware_mean_header_energy": 0.498724,
+      "malware_mean_payload_energy": 0.266352
+    },
+    "stage3": {
+      "shape": [
+        256,
+        16,
+        16
+      ],
+      "mean_activation": 0.174743,
+      "std_activation": 0.786574,
+      "positive_fraction": 0.28216,
+      "channel_activation_entropy": 5.536028,
+      "channel_activation_entropy_normalized": 0.99835,
+      "benign_vs_malware_spatial_l2": 2.207697,
+      "benign_vs_malware_spatial_cosine": 0.959739,
+      "benign_vs_malware_tensor_l2": 91.027325,
+      "benign_vs_malware_tensor_cosine": 0.692977,
+      "benign_mean_header_energy": 0.65099,
+      "benign_mean_payload_energy": 0.243518,
+      "malware_mean_header_energy": 0.765611,
+      "malware_mean_payload_energy": 0.195223
+    }
+  },
+  "embeddings": {
+    "embedding_dim": 256,
+    "num_samples": 6000,
+    "silhouette_binary_euclidean": 0.140966,
+    "silhouette_multiclass_euclidean": 0.392983,
+    "silhouette_binary_cosine": 0.238925,
+    "silhouette_multiclass_cosine": 0.579314,
+    "benign_vs_malware_centroid_l2": 18.687407,
+    "benign_vs_malware_centroid_cosine": 0.646758
+  }
+}

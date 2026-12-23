@@ -1,4 +1,4 @@
-"""TrafficConvNet-3L: Lightweight 3-layer 2D CNN for grayscale traffic images."""
+"""TrafficConvNet-3L: Lightweight 3-layer 2D CNN (~0.62M GELU) for grayscale traffic images."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ import torch.nn as nn
 
 
 class TrafficConvNet3L(nn.Module):
-    """Lightweight 3-layer 2D CNN designed for 1-channel network traffic images.
+    """Lightweight 3-layer 2D CNN (~0.62M params, GELU) for 1-channel network traffic images.
 
     Architecture:
-        Conv2d(in_channels, 32, 3, padding=1) -> BN -> ReLU -> MaxPool2d(2)
-        Conv2d(32, 64, 3, padding=1)          -> BN -> ReLU -> MaxPool2d(2)
-        Conv2d(64, 128, 3, padding=1)         -> BN -> ReLU -> AdaptiveAvgPool2d((4, 4))
-        Flatten -> Dropout -> Linear(2048, 128) -> ReLU -> Dropout -> Linear(128, num_classes)
+        Stage 1: Conv2d(in_channels, 48, 3, padding=1) -> BN(48)  -> GELU -> MaxPool2d(2, 2)
+        Stage 2: Conv2d(48, 128, 3, padding=1)         -> BN(128) -> GELU -> MaxPool2d(2, 2)
+        Stage 3: Conv2d(128, 256, 3, padding=1)        -> BN(256) -> GELU -> AdaptiveAvgPool2d((2, 2))
+        Head:    Flatten(1024) -> Dropout(p) -> Linear(1024, 256) -> GELU -> Dropout(p) -> Linear(256, num_classes)
 
     The final convolutional layer is exposed directly as ``self.conv3`` for Grad-CAM.
     """
@@ -31,43 +31,71 @@ class TrafficConvNet3L(nn.Module):
         self.in_channels = in_channels
         self.dropout = dropout
 
-        # Block 1
-        self.conv1 = nn.Conv2d(in_channels, 32, kernel_size=3, padding=1)
-        self.bn1 = nn.BatchNorm2d(32)
-        self.relu1 = nn.ReLU(inplace=False)
+        # Stage 1: (B, in_channels, 64, 64) -> (B, 48, 32, 32)
+        self.conv1 = nn.Conv2d(in_channels, 48, kernel_size=3, padding=1)
+        self.bn1 = nn.BatchNorm2d(48)
+        self.act1 = nn.GELU()
         self.pool1 = nn.MaxPool2d(kernel_size=2, stride=2)
 
-        # Block 2
-        self.conv2 = nn.Conv2d(32, 64, kernel_size=3, padding=1)
-        self.bn2 = nn.BatchNorm2d(64)
-        self.relu2 = nn.ReLU(inplace=False)
+        # Stage 2: (B, 48, 32, 32) -> (B, 128, 16, 16)
+        self.conv2 = nn.Conv2d(48, 128, kernel_size=3, padding=1)
+        self.bn2 = nn.BatchNorm2d(128)
+        self.act2 = nn.GELU()
         self.pool2 = nn.MaxPool2d(kernel_size=2, stride=2)
 
-        # Block 3 (conv3 exposed cleanly for Grad-CAM)
-        self.conv3 = nn.Conv2d(64, 128, kernel_size=3, padding=1)
-        self.bn3 = nn.BatchNorm2d(128)
-        self.relu3 = nn.ReLU(inplace=False)
-        self.adaptive_pool = nn.AdaptiveAvgPool2d((4, 4))
+        # Stage 3: (B, 128, 16, 16) -> conv3/act3 (B, 256, 16, 16) -> pooled (B, 256, 2, 2)
+        # conv3 is exposed cleanly for Grad-CAM.
+        self.conv3 = nn.Conv2d(128, 256, kernel_size=3, padding=1)
+        self.bn3 = nn.BatchNorm2d(256)
+        self.act3 = nn.GELU()
+        self.adaptive_pool = nn.AdaptiveAvgPool2d((2, 2))
 
-        # Classifier head
+        # Classifier head: 1024 -> 256 -> num_classes
         self.flatten = nn.Flatten()
         self.drop1 = nn.Dropout(p=dropout)
-        self.fc1 = nn.Linear(128 * 4 * 4, 128)
-        self.relu4 = nn.ReLU(inplace=False)
+        self.fc1 = nn.Linear(256 * 2 * 2, 256)
+        self.act4 = nn.GELU()
         self.drop2 = nn.Dropout(p=dropout)
-        self.fc2 = nn.Linear(128, num_classes)
+        self.fc2 = nn.Linear(256, num_classes)
 
     def get_gradcam_target_layer(self) -> nn.Module:
         """Return the last convolutional layer for Grad-CAM attribution."""
         return self.conv3
 
+    def extract_feature_maps(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
+        """Run a forward pass and return intermediate feature maps, embeddings, and logits.
+
+        Returns:
+            Dictionary containing:
+                - ``stage1``: output after Stage 1 MaxPool ``(B, 48, H/2, W/2)``
+                - ``stage2``: output after Stage 2 MaxPool ``(B, 128, H/4, W/4)``
+                - ``stage3``: output after Stage 3 GELU before AdaptiveAvgPool ``(B, 256, H/4, W/4)``
+                - ``pooled``: flattened AdaptiveAvgPool output ``(B, 1024)``
+                - ``embedding``: penultimate FC + GELU representation ``(B, 256)``
+                - ``logits``: final classification logits ``(B, num_classes)``
+        """
+        stage1 = self.pool1(self.act1(self.bn1(self.conv1(x))))
+        stage2 = self.pool2(self.act2(self.bn2(self.conv2(stage1))))
+        stage3 = self.act3(self.bn3(self.conv3(stage2)))
+        pooled = self.flatten(self.adaptive_pool(stage3))
+        embedding = self.act4(self.fc1(self.drop1(pooled)))
+        logits = self.fc2(self.drop2(embedding))
+        return {
+            "stage1": stage1,
+            "stage2": stage2,
+            "stage3": stage3,
+            "pooled": pooled,
+            "embedding": embedding,
+            "logits": logits,
+        }
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.pool1(self.relu1(self.bn1(self.conv1(x))))
-        x = self.pool2(self.relu2(self.bn2(self.conv2(x))))
-        x = self.adaptive_pool(self.relu3(self.bn3(self.conv3(x))))
+        x = self.pool1(self.act1(self.bn1(self.conv1(x))))
+        x = self.pool2(self.act2(self.bn2(self.conv2(x))))
+        x = self.adaptive_pool(self.act3(self.bn3(self.conv3(x))))
         x = self.flatten(x)
         x = self.drop1(x)
-        x = self.relu4(self.fc1(x))
+        x = self.act4(self.fc1(x))
         x = self.drop2(x)
         logits = self.fc2(x)
         return logits
