@@ -175,15 +175,15 @@
     "peak_memory_mb": 127.6001,
     "memory_device": "cuda",
     "batch1_latency_ms": {
-      "mean": 3.272,
-      "p50": 2.384,
-      "p95": 7.9277,
-      "p99": 11.9194
+      "mean": 0.9841,
+      "p50": 0.8205,
+      "p95": 1.7921,
+      "p99": 2.5172
     },
     "throughput_batch_size": 64,
-    "throughput_flows_per_sec": 8391.79,
-    "total_train_time_sec": 358.543,
-    "avg_epoch_time_sec": 14.334,
+    "throughput_flows_per_sec": 8995.42,
+    "total_train_time_sec": 305.756,
+    "avg_epoch_time_sec": 12.226,
     "epochs_trained": 25,
     "best_epoch": 23
   },

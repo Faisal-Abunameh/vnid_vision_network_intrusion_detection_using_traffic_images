@@ -7,12 +7,12 @@ Technical documentation and full experimental report for **TrafficConvNet-3L** (
 ## 1. Executive Summary
 
 - **Upgraded Model (`TrafficConvNet-3L-GELU-0.62M`)**: `619,476` parameters for 20-class (`614,850` for binary); `134.55M` MACs / `269.10M` FLOPs; `2.36–2.38 MB` serialized checkpoint; **GELU** activations throughout (`48 → 128 → 256` conv channels, `AdaptiveAvgPool2d((2, 2))`, `1024 → 256 → C` classifier head) with native `extract_feature_maps()` instrumentation.
-- **Throughput & Latency (RTX 3050 Ti)**: `7,918.7–8,391.8 flows/sec` at batch size 64; `2.83–3.95 ms` mean batch-1 latency; `126.1–127.6 MB` peak CUDA VRAM.
+- **Throughput & Latency (RTX 3050 Ti)**: `8,879.9–8,996.4 flows/sec` at batch size 64; `0.78–1.04 ms` mean batch-1 latency; `126.1–127.6 MB` peak CUDA VRAM.
 - **20-Class Detection (`0.62M GELU`, `seed=42`, 6,000-flow test set)**:
   - **CLAHE-enhanced**: `97.20%` Accuracy / Balanced Accuracy, `0.9719` Macro-F1, `0.9706` MCC, `0.001474` overall FPR, `0.9993` Macro ROC-AUC, `0.9912` Macro PR-AUC, **`0.9832` TPR@1% FPR** (`+0.30 pp` over `0.36M ReLU`), `0.9493` TPR@0.1% FPR.
   - **Sanitized (pre-CLAHE)**: `96.97%` Accuracy / Balanced Accuracy, `0.9696` Macro-F1, `0.9681` MCC, `0.001596` overall FPR, `0.9992` Macro ROC-AUC, `0.9901` Macro PR-AUC, `0.9782` TPR@1% FPR, `0.9472` TPR@0.1% FPR.
 - **Binary Detection (Benign vs. Malware, CLAHE, `0.62M GELU`)**: **`99.98%` Accuracy**, **`0.9998` Macro-F1**, **`0.9997` MCC**, `0.000333` FPR and **`0.000000` FNR** (only **1 FP and 0 FN** out of 6,000 test sessions), **`1.0000` ROC-AUC / PR-AUC**, **`1.0000` TPR@1% FPR**, **`1.0000` TPR@0.1% FPR**, `0.000179` ECE.
-- **0.36M ReLU vs. 0.62M GELU Tradeoff**: Upgrading to `0.62M GELU` achieves **perfect malware recall (`0` FN) and `1.0000` TPR@0.1% FPR on Binary CLAHE**, improves **20-class CLAHE TPR@1% FPR by `+0.30 pp` (`0.9832` vs. `0.9802`)**, and shifts `56.8%` of parameters into the convolutional backbone (vs. `26.0%` in `0.36M ReLU`), while `0.36M ReLU` remains ~2× faster (`~16.4k` vs. `~8.2k flows/s`) and edges out GELU on `seed=42` 20-class Sanitized Macro-F1 (`0.9746` vs. `0.9696`).
+- **0.36M ReLU vs. 0.62M GELU Tradeoff**: Upgrading to `0.62M GELU` achieves **perfect malware recall (`0` FN) and `1.0000` TPR@0.1% FPR on Binary CLAHE**, improves **20-class CLAHE TPR@1% FPR by `+0.30 pp` (`0.9832` vs. `0.9802`)**, and shifts `56.8%` of parameters into the convolutional backbone (vs. `26.0%` in `0.36M ReLU`), while `0.36M ReLU` remains ~1.8× faster (`~16.4k` vs. `~9.0k flows/s`) and edges out GELU on `seed=42` 20-class Sanitized Macro-F1 (`0.9746` vs. `0.9696`).
 - **3-Stage Feature Map & Embedding Findings**: Across all 3 GELU runs, normalized channel activation entropy exceeds `0.990` at every stage (zero dead filters), Stage 3 activations become selective (`28.2%–43.1%` positive) while Benign vs. Malware tensor cosine similarity drops sharply from Stage 1 (`0.854–0.886`) to Stage 3 (`0.570–0.693`), and `256-d` test embeddings achieve `0.6428` Euclidean (`0.8990` cosine) binary silhouette on Binary CLAHE and `0.3930` Euclidean (`0.5793` cosine) 20-class silhouette on Multiclass CLAHE.
 
 ---
@@ -137,18 +137,18 @@ All values traced directly to `outputs/comparison_summary.csv` on the identical 
 | Task & Variant               | Model          |  Params | MACs (M) |         Accuracy |         Macro F1 |              MCC |        Overall FPR |          ROC-AUC |           PR-AUC |        TPR@1%FPR |      TPR@0.1%FPR |              ECE | Throughput (flows/s) |
 | ---------------------------- | -------------- | ------: | -------: | ---------------: | ---------------: | ---------------: | -----------------: | ---------------: | ---------------: | ---------------: | ---------------: | ---------------: | -------------------: |
 | **20-Class CLAHE**     | `0.36M ReLU` | 357,972 |    39.42 | **0.9723** | **0.9724** | **0.9709** | **0.001456** | **0.9994** | **0.9915** |           0.9802 | **0.9508** | **0.0091** |   **16,448.8** |
-| **20-Class CLAHE**     | `0.62M GELU` | 619,476 |   134.55 |           0.9720 |           0.9719 |           0.9706 |           0.001474 |           0.9993 |           0.9912 | **0.9832** |           0.9493 |           0.0103 |              7,918.7 |
+| **20-Class CLAHE**     | `0.62M GELU` | 619,476 |   134.55 |           0.9720 |           0.9719 |           0.9706 |           0.001474 |           0.9993 |           0.9912 | **0.9832** |           0.9493 |           0.0103 |              8,879.9 |
 | **20-Class Sanitized** | `0.36M ReLU` | 357,972 |    39.42 | **0.9745** | **0.9746** | **0.9732** | **0.001342** | **0.9995** | **0.9920** | **0.9817** | **0.9540** | **0.0068** |   **16,309.7** |
-| **20-Class Sanitized** | `0.62M GELU` | 619,476 |   134.55 |           0.9697 |           0.9696 |           0.9681 |           0.001596 |           0.9992 |           0.9901 |           0.9782 |           0.9472 |           0.0116 |              8,391.8 |
+| **20-Class Sanitized** | `0.62M GELU` | 619,476 |   134.55 |           0.9697 |           0.9696 |           0.9681 |           0.001596 |           0.9992 |           0.9901 |           0.9782 |           0.9472 |           0.0116 |              8,995.4 |
 | **Binary CLAHE**       | `0.36M ReLU` | 355,650 |    39.42 |           0.9997 |           0.9997 |           0.9993 |           0.000333 |           1.0000 |           1.0000 |           1.0000 |           0.9997 |           0.0004 |   **16,549.8** |
-| **Binary CLAHE**       | `0.62M GELU` | 614,850 |   134.55 | **0.9998** | **0.9998** | **0.9997** |           0.000333 | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **0.0002** |              8,275.0 |
+| **Binary CLAHE**       | `0.62M GELU` | 614,850 |   134.55 | **0.9998** | **0.9998** | **0.9997** |           0.000333 | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **0.0002** |              8,996.4 |
 
 *(Note: Binary CLAHE ReLU ROC-AUC and PR-AUC are `0.999998` vs. GELU `1.000000`; Binary ReLU has 1 FP / 1 FN vs. GELU 1 FP / 0 FN.)*
 
 **Key Comparative Takeaways**:
 
 1. **Binary Intrusion Detection**: `0.62M GELU` reaches `99.9833%` accuracy (`0` missed malware sessions out of 3,000, `1.0000` TPR@0.1% FPR, `2.2×` lower ECE `0.000179` vs. `0.000388`).
-2. **20-Class Operating Point & Capacity**: On 20-class CLAHE, `0.62M GELU` boosts `TPR@1% FPR` to `0.9832` (`+0.30 pp`), whereas on 20-class Sanitized, the smaller `0.36M ReLU` generalizes slightly better (`0.9746` vs. `0.9696` Macro-F1) at `3.4×` fewer MACs (`39.42M` vs. `134.55M`) and `~2×` higher batch-64 throughput (`~16.4k` vs. `~8.2k flows/s`), indicating that extra conv width without data augmentation mildly overfits raw un-equalized byte textures on 28k training flows.
+2. **20-Class Operating Point & Capacity**: On 20-class CLAHE, `0.62M GELU` boosts `TPR@1% FPR` to `0.9832` (`+0.30 pp`), whereas on 20-class Sanitized, the smaller `0.36M ReLU` generalizes slightly better (`0.9746` vs. `0.9696` Macro-F1) at `3.4×` fewer MACs (`39.42M` vs. `134.55M`) and `~1.8×` higher batch-64 throughput (`~16.4k` vs. `~9.0k flows/s`), indicating that extra conv width without data augmentation mildly overfits raw un-equalized byte textures on 28k training flows.
 
 ### 5.3 Efficiency & Deployment Benchmarks (`0.62M GELU`)
 
@@ -158,9 +158,9 @@ All values traced directly to `outputs/comparison_summary.csv` on the identical 
 | MACs / FLOPs (per flow)                  |                 134.55M / 269.10M |                 134.55M / 269.10M |                 134.55M / 269.09M |
 | Checkpoint Size on Disk                  |                         2.3766 MB |                         2.3766 MB |                         2.3586 MB |
 | Peak Inference CUDA Memory               |                         126.10 MB |                         127.60 MB |                         127.51 MB |
-| Batch-1 Latency (mean / p50 / p95 / p99) |     3.95 / 3.24 / 7.26 / 16.88 ms |     3.27 / 2.38 / 7.93 / 11.92 ms |      2.83 / 2.66 / 4.12 / 5.32 ms |
-| Throughput (Batch 64)                    |                   7,918.7 flows/s |                   8,391.8 flows/s |                   8,275.0 flows/s |
-| Training Time (Total / Avg per Epoch)    | 364.68s / 14.58s (25 ep, best 22) | 358.54s / 14.33s (25 ep, best 23) | 269.99s / 14.21s (19 ep, best 13) |
+| Batch-1 Latency (mean / p50 / p95 / p99) |      1.04 / 0.88 / 1.73 / 2.16 ms |      0.98 / 0.82 / 1.79 / 2.52 ms |      0.78 / 0.79 / 0.91 / 1.04 ms |
+| Throughput (Batch 64)                    |                   8,879.9 flows/s |                   8,995.4 flows/s |                   8,996.4 flows/s |
+| Training Time (Total / Avg per Epoch)    | 312.48s / 12.50s (25 ep, best 22) | 305.76s / 12.23s (25 ep, best 23) | 233.23s / 12.27s (19 ep, best 13) |
 
 ---
 
