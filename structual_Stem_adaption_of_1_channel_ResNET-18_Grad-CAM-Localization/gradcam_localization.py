@@ -705,11 +705,18 @@ def _plot_byte_offset_profile(
     mal_mean = malware_row_matrix.mean(axis=0)
     mal_sem = malware_row_matrix.std(axis=0, ddof=1) / max(math.sqrt(len(malware_row_matrix)), 1.0)
 
-    fig = plt.figure(figsize=(15.5, 11.2), dpi=220)
-    gs = gridspec.GridSpec(2, 1, height_ratios=[1.05, 1.25], hspace=0.34)
+    fig = plt.figure(figsize=(16.8, 11.2), dpi=220)
+    gs = gridspec.GridSpec(
+        2,
+        3,
+        height_ratios=[1.05, 1.25],
+        width_ratios=[1.0, 0.18, 0.025],
+        hspace=0.34,
+        wspace=0.04,
+    )
 
     # ── Top Panel: 1D Byte-Offset Attribution Curve ──────────────────────────
-    ax1 = fig.add_subplot(gs[0])
+    ax1 = fig.add_subplot(gs[0, 0])
     region_styles = [
         (0, 64, "#fde68a", 0.45, "L3/L4\n0–63 B"),
         (64, 512, "#bfdbfe", 0.35, "Early Handshake\n64–511 B"),
@@ -764,7 +771,7 @@ def _plot_byte_offset_profile(
 
     # Region labels cleanly placed along the top band
     label_y = y_top * 0.945
-    ax1.text(32, label_y, "L3/L4", ha="center", va="top", fontsize=7.8, fontweight="bold", color="#92400e")
+    ax1.text(8, label_y, "L3/L4", ha="left", va="top", fontsize=7.0, fontweight="bold", color="#92400e")
     ax1.text(288, label_y, "Handshake\n(64–511 B)", ha="center", va="top", fontsize=8.0, fontweight="bold", color="#1e3a8a")
     ax1.text(768, label_y, "Early Payload\n(512–1023 B)", ha="center", va="top", fontsize=8.0, fontweight="bold", color="#5b21b6")
     ax1.text(2560, label_y, "Deeper Payload Region (1024–4095 B)", ha="center", va="top", fontsize=8.8, fontweight="bold", color="#166534")
@@ -825,7 +832,7 @@ def _plot_byte_offset_profile(
     ax1.legend(loc="upper right", bbox_to_anchor=(0.99, 0.84), fontsize=9.0, framealpha=0.92)
 
     # ── Bottom Panel: Per-Malware-Family 64-Row Heatmap ──────────────────────
-    ax2 = fig.add_subplot(gs[1])
+    ax2 = fig.add_subplot(gs[1, 0])
     mal_families = sorted(per_malware_family.keys())
     heat_matrix = np.array(
         [per_malware_family[f]["mean_row_profile"] for f in mal_families],
@@ -888,8 +895,9 @@ def _plot_byte_offset_profile(
     )
     ax2_right.tick_params(axis="y", length=0, pad=6)
 
-    cbar = fig.colorbar(im, ax=[ax2, ax2_right], pad=0.14, fraction=0.025, aspect=24)
-    cbar.set_label("Mean Row Grad-CAM Attribution", fontsize=9.2)
+    cax = fig.add_subplot(gs[1, 2])
+    cbar = fig.colorbar(im, cax=cax)
+    cbar.set_label("Mean Row Grad-CAM Attribution", fontsize=9.2, labelpad=8)
     cbar.ax.tick_params(labelsize=8.5)
 
     fig.suptitle(
@@ -898,7 +906,7 @@ def _plot_byte_offset_profile(
         fontweight="bold",
         y=0.985,
     )
-    fig.subplots_adjust(top=0.92, bottom=0.06, left=0.09, right=0.84)
+    fig.subplots_adjust(top=0.92, bottom=0.06, left=0.08, right=0.95)
     fig.savefig(save_path, dpi=220, bbox_inches="tight")
     plt.close(fig)
 

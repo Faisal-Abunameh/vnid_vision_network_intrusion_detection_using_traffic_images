@@ -1,0 +1,113 @@
+{
+  "experiment": {
+    "run_name": "resnet18_1ch_binary_clahe",
+    "model_name": "ResNet18-Traffic-1Ch",
+    "architecture_variant": "1-ch Stem-Adapted ResNet-18 (3x3 stride-1 conv1, Identity maxpool, layer4 8x8 grid, Dropout 0.3 + Linear 512->C)",
+    "pretrained_loaded": true,
+    "task": "binary",
+    "variant": "clahe",
+    "num_classes": 2,
+    "seed": 42,
+    "device": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+    "torch_version": "2.11.0+cu128",
+    "torchvision_version": "0.26.0+cu128"
+  },
+  "core_metrics": {
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "precision_macro": 1.0,
+    "precision_weighted": 1.0,
+    "recall_macro": 1.0,
+    "recall_weighted": 1.0,
+    "f1_macro": 1.0,
+    "f1_weighted": 1.0,
+    "mcc": 1.0,
+    "cohens_kappa": 1.0
+  },
+  "nids_metrics": {
+    "overall_fpr": 0.0,
+    "overall_fnr": 0.0,
+    "roc_auc_macro": 1.0,
+    "pr_auc_macro": 1.0,
+    "tpr_at_1pct_fpr": 1.0,
+    "tpr_at_0_1pct_fpr": 1.0,
+    "ece": 7.9e-05,
+    "brier_score": 4e-06,
+    "per_class_fpr": {
+      "Benign": 0.0,
+      "Malware": 0.0
+    },
+    "per_class_fnr": {
+      "Benign": 0.0,
+      "Malware": 0.0
+    },
+    "per_class_roc_auc": {
+      "Benign": 1.0,
+      "Malware": 1.0
+    },
+    "per_class_pr_auc": {
+      "Benign": 1.0,
+      "Malware": 1.0
+    },
+    "per_class_tpr_at_1pct_fpr": {
+      "Benign": 1.0,
+      "Malware": 1.0
+    },
+    "per_class_tpr_at_0_1pct_fpr": {
+      "Benign": 1.0,
+      "Malware": 1.0
+    }
+  },
+  "efficiency_metrics": {
+    "total_params": 11168706,
+    "trainable_params": 11168706,
+    "macs": 2219410432,
+    "flops": 4438820864,
+    "mmacs": 2219.410432,
+    "mflops": 4438.820864,
+    "model_size_mb": 42.6848,
+    "peak_memory_mb": 493.6724,
+    "memory_device": "cuda",
+    "batch1_latency_ms": {
+      "mean": 10.6632,
+      "p50": 9.3631,
+      "p95": 16.7489,
+      "p99": 31.5846
+    },
+    "throughput_batch_size": 64,
+    "throughput_flows_per_sec": 1052.35,
+    "total_train_time_sec": 589.665,
+    "avg_epoch_time_sec": 58.938,
+    "epochs_trained": 10,
+    "best_epoch": 5
+  },
+  "explainability_and_errors": {
+    "gradcam_target_layer": "backbone.layer4[-1]",
+    "gradcam_spatial_grid": "8x8",
+    "top_confused_pairs": []
+  },
+  "confusion_matrix_raw": [
+    [
+      3000,
+      0
+    ],
+    [
+      0,
+      3000
+    ]
+  ],
+  "confusion_matrix_normalized": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0
+    ]
+  ],
+  "class_names": [
+    "Benign",
+    "Malware"
+  ]
+}
